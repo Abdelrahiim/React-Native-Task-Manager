@@ -22,6 +22,11 @@ interface TaskProviderProps {
 export function TaskProvider({ children }: TaskProviderProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
 
+  // useCallback memoizes the function to prevent unnecessary re-renders
+  // of components consuming this context. It maintains referential stability
+  // across renders, optimizing performance for child components.
+  // Note: In React 19 with React Compiler, this might not be needed as
+  // the compiler can automatically optimize function references.
   const addTask = useCallback((description: string) => {
     if (!validateTaskDescription(description)) return;
 
