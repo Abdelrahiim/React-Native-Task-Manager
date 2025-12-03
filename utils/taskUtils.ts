@@ -11,7 +11,7 @@ import { Task } from "@/types/task";
  * Uses timestamp + random string for uniqueness
  */
 export function generateTaskId(): string {
-  return Date.now().toString() + Math.random().toString(36).substr(2, 9);
+  return Date.now().toString() + Math.random().toString(36).slice(2, 11);
 }
 
 /**
