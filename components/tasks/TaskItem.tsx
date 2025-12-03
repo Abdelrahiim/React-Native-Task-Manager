@@ -1,7 +1,7 @@
-import { useTasks } from '@/context/TaskContext';
+import { Messages, UI } from '@/constants';
+import { useTaskActions } from '@/hooks';
 import { useThemeColor } from '@/hooks/use-theme-color';
 import { Task } from '@/types/task';
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThemedText } from '../themed-text';
@@ -13,33 +13,30 @@ interface TaskItemProps {
 
 /**
  * Clean, minimal task item component
+ * Uses custom hooks and constants for better maintainability
  */
 export function TaskItem({ task }: TaskItemProps) {
-  const { toggleTask, deleteTask } = useTasks();
+  const { toggleTask, deleteTask } = useTaskActions();
   const iconColor = useThemeColor({}, 'icon');
   const tintColor = useThemeColor({}, 'tint');
 
   const handleToggle = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     toggleTask(task.id);
   };
 
   const handleDelete = () => {
     Alert.alert(
-      'Delete Task',
-      `Delete "${task.description}"?`,
+      Messages.deleteTask,
+      Messages.deleteTaskConfirm(task.description),
       [
         {
-          text: 'Cancel',
+          text: Messages.cancelButton,
           style: 'cancel',
         },
         {
-          text: 'Delete',
+          text: Messages.deleteButton,
           style: 'destructive',
-          onPress: () => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            deleteTask(task.id);
-          },
+          onPress: () => deleteTask(task.id),
         },
       ]
     );
@@ -50,8 +47,8 @@ export function TaskItem({ task }: TaskItemProps) {
       <TouchableOpacity
         style={styles.checkboxContainer}
         onPress={handleToggle}
-        activeOpacity={0.7}
-        accessibilityLabel={task.completed ? 'Mark task as incomplete' : 'Mark task as complete'}
+        activeOpacity={UI.opacity.pressed}
+        accessibilityLabel={Messages.accessibility.taskCheckbox(task.completed)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: task.completed }}
       >
@@ -73,8 +70,8 @@ export function TaskItem({ task }: TaskItemProps) {
       <TouchableOpacity
         style={styles.taskContent}
         onPress={handleToggle}
-        activeOpacity={0.7}
-        accessibilityLabel={`Task: ${task.description}`}
+        activeOpacity={UI.opacity.pressed}
+        accessibilityLabel={Messages.accessibility.taskDescription(task.description)}
       >
         <ThemedText
           style={[
@@ -89,8 +86,8 @@ export function TaskItem({ task }: TaskItemProps) {
       <TouchableOpacity
         style={styles.deleteButton}
         onPress={handleDelete}
-        activeOpacity={0.7}
-        accessibilityLabel="Delete task"
+        activeOpacity={UI.opacity.pressed}
+        accessibilityLabel={Messages.accessibility.deleteTaskButton}
       >
         <ThemedText style={styles.deleteIcon} lightColor="#ff3b30" darkColor="#ff453a">
           ×
@@ -104,26 +101,26 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    marginVertical: 4,
-    marginHorizontal: 20,
-    borderRadius: 12,
-    minHeight: 56,
+    paddingVertical: UI.spacing.md + 2,
+    paddingHorizontal: UI.spacing.xl,
+    marginVertical: UI.spacing.xs,
+    marginHorizontal: UI.spacing.xl,
+    borderRadius: UI.borderRadius.lg,
+    minHeight: UI.taskItemMinHeight,
   },
   checkboxContainer: {
-    marginRight: 12,
+    marginRight: UI.spacing.md,
   },
   checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
+    width: UI.checkboxSize,
+    height: UI.checkboxSize,
+    borderRadius: UI.checkboxSize / 2,
+    borderWidth: UI.borderWidth.medium,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkmark: {
-    fontSize: 14,
+    fontSize: UI.fontSize.sm,
     fontWeight: 'bold',
   },
   taskContent: {
@@ -131,23 +128,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   taskDescription: {
-    fontSize: 16,
+    fontSize: UI.fontSize.md,
     lineHeight: 22,
   },
   completedTask: {
     textDecorationLine: 'line-through',
-    opacity: 0.5,
+    opacity: UI.opacity.completed,
   },
   deleteButton: {
-    width: 32,
-    height: 32,
+    width: UI.deleteButtonSize,
+    height: UI.deleteButtonSize,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 8,
+    marginLeft: UI.spacing.sm,
   },
   deleteIcon: {
-    fontSize: 24,
-    lineHeight: 24,
+    fontSize: UI.iconSize.xl,
+    lineHeight: UI.iconSize.xl,
     fontWeight: '300',
   },
 });
